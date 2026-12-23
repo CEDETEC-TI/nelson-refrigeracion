@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Soluciones QR · Refrigeración a domicilio</title>
+<meta name="description" content="Pedí tu servicio de aire acondicionado en pocos pasos: diagnóstico, limpieza o instalación.">
+<meta name="theme-color" content="#05080b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#05080b; --ink:#eaf2f6; --mute:#7f929d; --line:rgba(190,225,240,.14);
+  --ice:#8fd8f0; --ice-2:#4fb4d8; --warm:#f0c78a;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  font-weight:300; -webkit-font-smoothing:antialiased; overflow:hidden;
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,textarea{font:inherit;color:inherit}
+
+/* ====== Atmósfera de cine ====== */
+.fx{position:fixed;inset:0;pointer-events:none}
+.fog{
+  background:
+    radial-gradient(60% 50% at 78% 12%, rgba(79,180,216,.22), transparent 70%),
+    radial-gradient(50% 45% at 12% 95%, rgba(143,216,240,.10), transparent 70%),
+    radial-gradient(90% 70% at 50% 50%, #0a1117 0%, #05080b 75%);
+  animation:drift 22s ease-in-out infinite alternate;
+}
+@keyframes drift{from{transform:scale(1) translate3d(0,0,0)}to{transform:scale(1.12) translate3d(-2%,2%,0)}}
+.beam{
+  background:linear-gradient(115deg, transparent 38%, rgba(143,216,240,.07) 48%, transparent 58%);
+  mix-blend-mode:screen; animation:sweep 14s ease-in-out infinite alternate;
+}
+@keyframes sweep{from{transform:translateX(-12%)}to{transform:translateX(12%)}}
+.grain{
+  opacity:.09; mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  animation:grain 1.2s steps(6) infinite;
+}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}}
+.vignette{background:radial-gradient(120% 90% at 50% 50%, transparent 55%, rgba(0,0,0,.65) 100%)}
+.bar{position:fixed;left:0;right:0;height:clamp(14px,5vh,48px);background:#000;z-index:5;pointer-events:none}
+.bar.t{top:0}.bar.b{bottom:0}
+
+/* ====== Estructura ====== */
+.app{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;padding:clamp(28px,7vh,72px) clamp(22px,6vw,80px)}
+header{display:flex;justify-content:space-between;align-items:center;min-height:32px}
+.brand{font-weight:500;font-size:12px;letter-spacing:.34em;text-transform:uppercase}
+.brand b{color:var(--ice);font-weight:500}
+.step-count{font-size:12px;letter-spacing:.24em;color:var(--mute);font-variant-numeric:tabular-nums}
+.progress{height:1px;background:var(--line);margin-top:18px;position:relative;overflow:hidden}
+.progress i{position:absolute;inset:0;width:0;background:linear-gradient(90deg,var(--ice-2),var(--ice));transition:width .8s var(--ease)}
+
+main{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;overflow-y:auto;padding:24px 0}
+.scene{width:100%;max-width:780px;animation:in .9s var(--ease) both}
+.scene.out{animation:out .35s ease both}
+@keyframes in{from{opacity:0;transform:translateY(22px);filter:blur(10px)}to{opacity:1;transform:none;filter:none}}
+@keyframes out{to{opacity:0;transform:translateY(-12px);filter:blur(8px)}}
+
+.kicker{font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--ice);margin-bottom:22px}
+h1,h2{font-weight:200;letter-spacing:-.02em;line-height:1.04}
+h1{font-size:clamp(40px,8.4vw,92px)}
+h2{font-size:clamp(30px,5.4vw,56px)}
+h1 em,h2 em{font-style:normal;color:var(--ice)}
+.lead{margin-top:24px;color:var(--mute);font-size:clamp(15px,1.9vw,18px);line-height:1.6;max-width:520px}
+.hint{margin-top:14px;color:var(--mute);font-size:14px;line-height:1.55;max-width:560px}
+
+/* ====== Opciones ====== */
+.opts{margin-top:clamp(26px,5vh,48px);display:grid;gap:12px}
+.opts.grid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.opt{
+  position:relative;text-align:left;padding:22px 24px;border:1px solid var(--line);border-radius:14px;
+  background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01));
+  backdrop-filter:blur(6px);transition:all .35s var(--ease);display:flex;justify-content:space-between;align-items:center;gap:16px
+}
+.opt:hover:not(:disabled),.opt:focus-visible{border-color:rgba(143,216,240,.55);transform:translateY(-2px);box-shadow:0 14px 40px -18px rgba(79,180,216,.55);outline:0}
+.opt.sel{border-color:var(--ice);background:rgba(143,216,240,.08)}
+.opt:disabled{opacity:.38;cursor:not-allowed}
+.opt .t{font-size:clamp(18px,2.4vw,22px);font-weight:300}
+.opt .s{display:block;margin-top:5px;font-size:13px;color:var(--mute);line-height:1.4}
+.opt .p{font-size:clamp(16px,2vw,19px);font-weight:400;white-space:nowrap;color:var(--ice)}
+.opt .p.soft{color:var(--mute);font-size:13px;font-weight:300;white-space:normal;text-align:right;max-width:130px}
+
+/* ====== Botones ====== */
+.actions{margin-top:clamp(28px,5vh,44px);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.btn{
+  padding:17px 34px;border-radius:999px;font-weight:500;font-size:14px;letter-spacing:.14em;text-transform:uppercase;
+  background:var(--ink);color:#05080b;transition:all .35s var(--ease);position:relative
+}
+.btn:hover:not(:disabled){background:var(--ice);transform:translateY(-2px);box-shadow:0 14px 40px -12px rgba(143,216,240,.7)}
+.btn:disabled{opacity:.3;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.ghost:hover:not(:disabled){background:rgba(255,255,255,.06);box-shadow:none;border-color:var(--ice)}
+.back{color:var(--mute);font-size:13px;letter-spacing:.18em;text-transform:uppercase;padding:10px 4px;transition:color .3s}
+.back:hover{color:var(--ink)}
+.wa{background:#25d366;color:#04200f}
+.wa:hover:not(:disabled){background:#4be286;box-shadow:0 14px 40px -12px rgba(37,211,102,.6)}
+
+/* ====== Formularios ====== */
+.field{margin-top:22px}
+.field label{display:block;font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--mute);margin-bottom:8px}
+.field input,.field textarea{
+  width:100%;background:transparent;border:0;border-bottom:1px solid var(--line);padding:12px 0;font-size:clamp(18px,2.4vw,24px);font-weight:200;
+  transition:border-color .3s;outline:0;resize:none
+}
+.field input:focus,.field textarea:focus{border-color:var(--ice)}
+.field input::placeholder,.field textarea::placeholder{color:#3d4b54}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.chip{padding:13px 22px;border:1px solid var(--line);border-radius:999px;font-size:15px;transition:all .3s var(--ease)}
+.chip:hover{border-color:rgba(143,216,240,.6)}
+.chip.sel{background:var(--ice);color:#05080b;border-color:var(--ice);font-weight:400}
+
+.urgent{
+  margin-top:26px;display:flex;gap:16px;align-items:flex-start;padding:20px 22px;border:1px solid var(--line);border-radius:14px;text-align:left;width:100%;transition:all .35s var(--ease)
+}
+.urgent:hover{border-color:rgba(240,199,138,.5)}
+.urgent.sel{border-color:var(--warm);background:rgba(240,199,138,.07)}
+.sw{flex:none;width:42px;height:24px;border-radius:99px;background:#1c262d;position:relative;transition:background .3s;margin-top:2px}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#7f929d;transition:all .3s var(--ease)}
+.urgent.sel .sw{background:rgba(240,199,138,.3)}
+.urgent.sel .sw::after{left:21px;background:var(--warm)}
+.urgent .t{font-size:18px}.urgent .s{display:block;margin-top:4px;font-size:13px;color:var(--mute);line-height:1.5}
+
+/* ====== Resumen ====== */
+.list{margin-top:clamp(22px,4vh,36px);border-top:1px solid var(--line)}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:18px;padding:18px 0;border-bottom:1px solid var(--line)}
+.row .l{font-size:clamp(17px,2.2vw,21px)}
+.row .l small{display:block;margin-top:4px;font-size:13px;color:var(--mute)}
+.row .r{color:var(--ice);white-space:nowrap;font-weight:400}
+.row .r.soft{color:var(--mute);font-weight:300;font-size:14px}
+.row .x{color:var(--mute);font-size:12px;letter-spacing:.14em;text-transform:uppercase;margin-left:14px;transition:color .3s}
+.row .x:hover{color:#ff8b8b}
+.total{display:flex;justify-content:space-between;align-items:baseline;margin-top:22px}
+.total span:first-child{font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--mute)}
+.total strong{font-weight:200;font-size:clamp(34px,6vw,60px);letter-spacing:-.02em}
+.note{margin-top:14px;font-size:13px;color:var(--mute);line-height:1.6}
+.note b{color:var(--warm);font-weight:400}
+.trust{margin-top:34px;display:flex;gap:26px;flex-wrap:wrap;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
+.trust span::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--ice);margin-right:10px;vertical-align:middle}
+
+footer{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#3d4b54;text-align:center;min-height:20px}
+
+@media (max-width:560px){
+  .opt{padding:18px 18px}
+  .btn{width:100%;text-align:center}
+  .actions{flex-direction:column-reverse;align-items:stretch}
+  .back{text-align:center}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01s!important;transition-duration:.01s!important}
+}
+</style>
+</head>
+<body>
+
+<div class="fx fog"></div>
+<div class="fx beam"></div>
+<div class="fx vignette"></div>
+<div class="fx grain"></div>
+<div class="bar t"></div><div class="bar b"></div>
+
+<div class="app">
+  <header>
+    <div class="brand">Soluciones <b>QR</b></div>
+    <div class="step-count" id="count"></div>
+  </header>
+  <div class="progress"><i id="bar"></i></div>
+  <main><div class="scene" id="scene"></div></main>
+  <footer>Refrigeración a domicilio · Formosa</footer>
+</div>
+
+<script>
+/* ======================================================
+   CONFIGURACIÓN (lo único que hay que tocar)
+   ====================================================== */
+const WHATSAPP = "5493704700739";   // número de Nelson: 549 + 3704 + 700739
+const VISITA = 15000;               // visita de diagnóstico
+const URGENTE = 0.10;               // recargo por urgencia (10%)
+const TAMANOS = {
+  "3000": { nombre: "Aire 3000", sub: "3000 frigorías", limpieza: 90000,  instalacion: 90000 },
+  "4500": { nombre: "Aire 4500", sub: "4500 frigorías", limpieza: 120000, instalacion: 120000 },
+  "6000": { nombre: "Aire 6000", sub: "6000 frigorías", limpieza: 150000, instalacion: 150000 },
+  "piso": { nombre: "Piso techo", sub: "Equipos grandes o industriales", limpieza: null, instalacion: null }
+};
+const SERVICIOS = {
+  diagnostico: "Diagnóstico",
+  limpieza: "Limpieza",
+  instalacion: "Instalación"
+};
+const DIAS = ["Hoy","Mañana","Pasado mañana","Esta semana"];
+const FRANJAS = ["A la mañana","A la tarde","Me da igual"];
+
+/* ====== Estado ====== */
+const S = { paso: "intro", items: [], tam: null, urgente: false, dia: null, franja: null, nombre: "", tel: "", dir: "", obs: "" };
+const ORDEN = ["intro","equipo","tamano","servicio","mas","cuando","datos","resumen"];
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const money = n => "$" + n.toLocaleString("es-AR");
+const precioItem = it => it.servicio === "diagnostico" ? VISITA : TAMANOS[it.tam][it.servicio];
+
+function totales(){
+  let fijo = 0, aCotizar = false;
+  S.items.forEach(it => { const p = precioItem(it); if (p == null) aCotizar = true; else fijo += p; });
+  const recargo = S.urgente ? Math.round(fijo * URGENTE) : 0;
+  return { fijo, recargo, total: fijo + recargo, aCotizar };
+}
+
+/* ====== Navegación ====== */
+function ir(paso){
+  const sc = $("#scene");
+  sc.classList.add("out");
+  setTimeout(() => {
+    S.paso = paso; render();
+    sc.classList.remove("out");
+    sc.style.animation = "none"; void sc.offsetWidth; sc.style.animation = "";
+    $("main").scrollTop = 0;
+  }, 300);
+}
+const atras = () => {
+  const m = { equipo:"intro", tamano:"equipo", servicio:"tamano", mas:"servicio", cuando:"mas", datos:"cuando", resumen:"datos" };
+  ir(m[S.paso] || "intro");
+};
+const back = () => `<button class="back" onclick="atras()">← Volver</button>`;
+
+/* ====== Pantallas ====== */
+const VISTAS = {
+  intro(){ return `
+    <div class="kicker">Refrigeración a domicilio</div>
+    <h1>El frío que<br>necesitás, <em>sin vueltas.</em></h1>
+    <p class="lead">Elegí tu equipo, el servicio y cuándo te queda cómodo. En un minuto el pedido llega directo al técnico.</p>
+    <div class="actions"><button class="btn" onclick="ir('equipo')">Pedir un servicio</button></div>
+    <div class="trust"><span>Técnico matriculado</span><span>Precio claro antes de empezar</span><span>Con garantía</span></div>`;
+  },
+
+  equipo(){ return `
+    <div class="kicker">Paso 1</div>
+    <h2>¿Qué equipo <em>necesita atención?</em></h2>
+    <div class="opts grid">
+      <button class="opt" onclick="ir('tamano')"><span><span class="t">Aire acondicionado</span><span class="s">Split y piso techo</span></span></button>
+      <button class="opt" disabled><span><span class="t">Heladera</span><span class="s">Próximamente</span></span></button>
+      <button class="opt" disabled><span><span class="t">Freezer</span><span class="s">Próximamente</span></span></button>
+      <button class="opt" disabled><span><span class="t">Cámara frigorífica</span><span class="s">Próximamente</span></span></button>
+    </div>
+    <div class="actions">${back()}</div>`;
+  },
+
+  tamano(){ return `
+    <div class="kicker">Paso 2</div>
+    <h2>¿De qué <em>tamaño</em> es tu aire?</h2>
+    <p class="hint">Lo encontrás en la etiqueta del equipo o en el control remoto. Si no lo sabés, elegí el más parecido y lo confirmamos en la visita.</p>
+    <div class="opts grid">
+      ${Object.entries(TAMANOS).map(([k,t]) => `
+        <button class="opt ${S.tam===k?"sel":""}" onclick="S.tam='${k}';ir('servicio')">
+          <span><span class="t">${t.nombre}</span><span class="s">${t.sub}</span></span>
+        </button>`).join("")}
+    </div>
+    <div class="actions">${back()}</div>`;
+  },
+
+  servicio(){
+    const t = TAMANOS[S.tam];
+    const op = (k, sub) => {
+      const p = k === "diagnostico" ? VISITA : t[k];
+      const ok = p != null;
+      return `<button class="opt" ${ok?"":"disabled"} onclick="agregar('${k}')">
+        <span><span class="t">${SERVICIOS[k]}</span><span class="s">${ok?sub:"Se cotiza en el lugar, después de la visita"}</span></span>
+        <span class="p ${ok?"":"soft"}">${ok?money(p):"A cotizar"}</span></button>`;
+    };
+    return `
+    <div class="kicker">Paso 3 · ${t.nombre}</div>
+    <h2>¿Qué <em>servicio</em> necesitás?</h2>
+    <p class="hint">${S.tam==="piso"
+      ? "Los equipos grandes se revisan en el lugar. Agendá la visita y el técnico te pasa el presupuesto."
+      : "¿No sabés qué le pasa? Elegí diagnóstico: el técnico lo revisa y te dice qué hay que hacer."}</p>
+    <div class="opts">
+      ${op("diagnostico","Visita del técnico. Si aprobás el arreglo, la visita se descuenta.")}
+      ${op("limpieza","Limpieza completa de unidad interior y exterior.")}
+      ${op("instalacion","Instalación del equipo, lista para usar.")}
+    </div>
+    <div class="actions">${back()}</div>`;
+  },
+
+  mas(){
+    const filas = S.items.map((it,i) => {
+      const p = precioItem(it);
+      return `<div class="row">
+        <div class="l">${SERVICIOS[it.servicio]}<small>${TAMANOS[it.tam].nombre}</small></div>
+        <div><span class="r ${p==null?"soft":""}">${p==null?"A cotizar":money(p)}</span>
+        <button class="x" onclick="quitar(${i})" aria-label="Quitar">Quitar</button></div></div>`;
+    }).join("");
+    return `
+    <div class="kicker">Tu pedido</div>
+    <h2>¿Algo <em>más</em> para sumar?</h2>
+    <div class="list">${filas}</div>
+    <p class="hint">Si tenés otro equipo, o querés limpieza y también una instalación, sumalo ahora.</p>
+    <div class="actions">
+      <button class="btn" onclick="ir('cuando')" ${S.items.length?"":"disabled"}>Continuar</button>
+      <button class="btn ghost" onclick="S.tam=null;ir('tamano')">+ Sumar otro</button>
+      ${back()}
+    </div>`;
+  },
+
+  cuando(){ return `
+    <div class="kicker">Paso 4</div>
+    <h2>¿Cuándo te <em>queda bien?</em></h2>
+    <div class="field"><label>Día</label>
+      <div class="chips">${DIAS.map(d=>`<button class="chip ${S.dia===d?"sel":""}" onclick="S.dia='${d}';render()">${d}</button>`).join("")}</div></div>
+    <div class="field"><label>Horario</label>
+      <div class="chips">${FRANJAS.map(d=>`<button class="chip ${S.franja===d?"sel":""}" onclick="S.franja='${d}';render()">${d}</button>`).join("")}</div></div>
+    <button class="urgent ${S.urgente?"sel":""}" onclick="S.urgente=!S.urgente;render()">
+      <span class="sw"></span>
+      <span><span class="t">Es urgente</span><span class="s">Prioridad en la agenda. Suma un ${URGENTE*100}% y se abona por adelantado.</span></span>
+    </button>
+    <div class="actions">
+      <button class="btn" onclick="ir('datos')" ${S.dia&&S.franja?"":"disabled"}>Continuar</button>${back()}
+    </div>`;
+  },
+
+  datos(){ return `
+    <div class="kicker">Paso 5</div>
+    <h2>¿A dónde <em>vamos?</em></h2>
+    <div class="field"><label>Nombre</label><input id="f-nombre" autocomplete="name" placeholder="Tu nombre" value="${esc(S.nombre)}"></div>
+    <div class="field"><label>Teléfono</label><input id="f-tel" type="tel" autocomplete="tel" placeholder="Tu número de WhatsApp" value="${esc(S.tel)}"></div>
+    <div class="field"><label>Dirección y barrio</label><input id="f-dir" autocomplete="street-address" placeholder="Calle, número, barrio" value="${esc(S.dir)}"></div>
+    <div class="field"><label>Algo que debamos saber (opcional)</label><input id="f-obs" placeholder="Ej: no enfría, pierde agua, hace ruido…" value="${esc(S.obs)}"></div>
+    <div class="actions"><button class="btn" id="seguir" onclick="ir('resumen')">Ver resumen</button>${back()}</div>`;
+  },
+
+  resumen(){
+    const t = totales();
+    const filas = S.items.map(it => {
+      const p = precioItem(it);
+      return `<div class="row"><div class="l">${SERVICIOS[it.servicio]}<small>${TAMANOS[it.tam].nombre}</small></div>
+        <div class="r ${p==null?"soft":""}">${p==null?"A cotizar":money(p)}</div></div>`;
+    }).join("");
+    const rec = S.urgente ? `<div class="row"><div class="l">Urgencia<small>${URGENTE*100}% · se abona por adelantado</small></div><div class="r">${money(t.recargo)}</div></div>` : "";
+    const tieneDiag = S.items.some(i => i.servicio === "diagnostico");
+    return `
+    <div class="kicker">Último paso</div>
+    <h2>Tu pedido, <em>listo.</em></h2>
+    <div class="list">${filas}${rec}
+      <div class="row"><div class="l">Cuándo<small>${S.dia} · ${S.franja.toLowerCase()}</small></div><div class="r soft">${esc(S.nombre)}</div></div>
+      <div class="row"><div class="l">Dónde<small>${esc(S.dir)}</small></div><div class="r soft">${esc(S.tel)}</div></div>
+    </div>
+    <div class="total"><span>Total estimado</span><strong>${money(t.total)}${t.aCotizar?"<small style='font-size:.35em;color:var(--mute);font-weight:300'> + a cotizar</small>":""}</strong></div>
+    <p class="note">${tieneDiag?"La visita de diagnóstico se descuenta si aprobás el arreglo. ":""}${t.aCotizar?"Lo que figura “a cotizar” lo define el técnico en el lugar. ":""}Al enviar, el técnico te escribe por WhatsApp para <b>confirmar el horario</b>. No se cobra nada ahora.</p>
+    <div class="actions"><button class="btn wa" onclick="enviar()">Enviar por WhatsApp</button>${back()}</div>`;
+  }
+};
+
+const esc = s => String(s||"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ====== Acciones ====== */
+function agregar(servicio){ S.items.push({ tam: S.tam, servicio }); ir("mas"); }
+function quitar(i){ S.items.splice(i,1); if(!S.items.length){ ir("equipo"); } else render(); }
+
+function enviar(){
+  const t = totales();
+  const lineas = S.items.map(it => {
+    const p = precioItem(it);
+    return `• ${SERVICIOS[it.servicio]} – ${TAMANOS[it.tam].nombre} (${p==null?"a cotizar":money(p)})`;
+  });
+  const msg = [
+    "Hola! Quiero pedir un servicio:",
+    "",
+    ...lineas,
+    S.urgente ? `⚡ URGENTE (+${URGENTE*100}%: ${money(t.recargo)})` : "",
+    "",
+    `Total estimado: ${money(t.total)}${t.aCotizar?" + a cotizar":""}`,
+    `Cuándo: ${S.dia}, ${S.franja.toLowerCase()}`,
+    "",
+    `Nombre: ${S.nombre}`,
+    `Teléfono: ${S.tel}`,
+    `Dirección: ${S.dir}`,
+    S.obs ? `Detalle: ${S.obs}` : ""
+  ].filter((l,i,a) => l !== "" || (a[i-1] !== "" && i>0)).join("\n");
+  window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`, "_blank");
+}
+
+/* ====== Render ====== */
+function render(){
+  $("#scene").innerHTML = VISTAS[S.paso]();
+  const i = ORDEN.indexOf(S.paso);
+  $("#bar").style.width = (i / (ORDEN.length - 1) * 100) + "%";
+  $("#count").textContent = i === 0 ? "" : String(i).padStart(2,"0") + " / " + String(ORDEN.length-1).padStart(2,"0");
+  if (S.paso === "datos") enlazarDatos();
+}
+
+function enlazarDatos(){
+  const map = { "f-nombre":"nombre", "f-tel":"tel", "f-dir":"dir", "f-obs":"obs" };
+  const check = () => { $("#seguir").disabled = !(S.nombre.trim() && S.tel.trim().length >= 6 && S.dir.trim()); };
+  Object.entries(map).forEach(([id,k]) => $("#"+id).addEventListener("input", e => { S[k] = e.target.value; check(); }));
+  check();
+}
+
+render();
+</script>
+</body>
+</html>
